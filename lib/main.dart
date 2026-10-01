@@ -20,10 +20,12 @@
 import 'package:flutter/material.dart';
 import 'modul02/academic_dashboard_screen.dart';
 import 'modul_01/profile_screen.dart';
+import 'modul_03/screens/krs_list_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  //runApp(const MyApp());
   //runApp(const MyApp1());
+  runApp(const MyApp2());
 }
 
 class MyApp extends StatelessWidget {
@@ -51,6 +53,46 @@ class MyApp1 extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const ProfileScreen(),
+    );
+  }
+}
+
+class MyApp2 extends StatelessWidget {
+  const MyApp2({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Aplikasi KRS TRPL - Modul 03',
+      
+      // Tema Terang (Light Mode) dengan Material Design 3
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0284C7),
+          brightness: Brightness.light,
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+        ),
+      ),
+      
+      // Tema Gelap (Dark Mode)
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0284C7),
+          brightness: Brightness.dark,
+        ),
+      ),
+      
+      // Mengikuti tema sistem perangkat (Light/Dark)
+      themeMode: ThemeMode.system,
+
+      // Menjadikan KrsListScreen sebagai layar utama
+      home: const KrsListScreen(),
     );
   }
 }

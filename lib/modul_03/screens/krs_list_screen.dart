@@ -1,133 +1,214 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../models/krs_course.dart';
-import '../providers/krs_provider.dart';
+import '../widgets/krs_course_tile.dart';
+import 'add_krs_screen.dart';
+import 'course_detail_screen.dart';
 
-class KrsListScreen extends ConsumerWidget {
+const int batasSksSemester = 24;
+const int ambangPeringatanSks = 21;
+
+class KrsListScreen extends StatefulWidget {
   const KrsListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final krsList = ref.watch(krsProvider);
-    final totalSks = ref.watch(totalSKSProvider);
+  State<KrsListScreen> createState() => _KrsListScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Rencana Studi (KRS) TRPL'),
-        backgroundColor: const Color(0xFF0284C7),
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: totalSks > 24 ? Colors.red : Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$totalSks / 24 SKS',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-          ),
-        ],
-      ),
-      body: krsList.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.school_outlined, size: 64, color: Color(0xFF94A3B8)),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Belum Ada Mata Kuliah Terpilih',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Silakan tambahkan mata kuliah ke kartu rencana studi Anda.',
-                    style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton.icon(
-                    onPressed: () => context.push('/modul-03/add'),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah Mata Kuliah'),
-                  ),
-                ],
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: krsList.length,
-              itemBuilder: (context, index) {
-                final course = krsList[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    leading: CircleAvatar(
-                      backgroundColor: const Color(0xFFE0F2FE),
-                      foregroundColor: const Color(0xFF0284C7),
-                      child: Text('${course.sks}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                    title: Text(
-                      course.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text('${course.code} • ${course.lecturer}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                      onPressed: () {
-                        _showDeleteConfirmDialog(context, ref, course);
-                      },
-                    ),
-                    onTap: () {
-                      context.push('/modul-03/detail/${course.code}', extra: course);
-                    },
-                  ),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/modul-03/add'),
-        backgroundColor: const Color(0xFF0284C7),
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah MK'),
+class _KrsListScreenState extends State<KrsListScreen> {
+  final List<KrsCourse> _courses =
+      List<KrsCourse>.from(KrsCourse.generateKrsCourses());
+
+  int get _totalSks {
+    return _courses.fold(
+      0,
+      (total, course) => total + course.sks,
+    );
+  }
+
+  void _tampilkanPesan(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
+  }
+
+  void _bukaDetail(KrsCourse course) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CourseDetailScreen(
+          courseCode: course.code,
+          course: course,
+        ),
       ),
     );
   }
 
-  void _showDeleteConfirmDialog(BuildContext context, WidgetRef ref, KrsCourse course) {
-    showDialog(
+  Future<void> _bukaFormTambah() async {
+    final KrsCourse? courseBaru = await Navigator.push<KrsCourse>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const AddKrsScreen(),
+      ),
+    );
+
+    if (!mounted || courseBaru == null) return;
+
+    final bool duplikat = _courses.any(
+      (course) =>
+          course.code.toUpperCase() == courseBaru.code.toUpperCase(),
+    );
+
+    if (duplikat) {
+      _tampilkanPesan(
+        'Kode ${courseBaru.code} sudah ada di rencana studi.',
+      );
+      return;
+    }
+
+    final int totalBaru = _totalSks + courseBaru.sks;
+
+    if (totalBaru > batasSksSemester) {
+      _tampilkanPesan(
+        'Total SKS akan menjadi $totalBaru, '
+        'melebihi batas $batasSksSemester SKS.',
+      );
+      return;
+    }
+
+    setState(() {
+      _courses.add(courseBaru);
+    });
+
+    _tampilkanPesan(
+      '${courseBaru.name} ditambahkan ke rencana studi.',
+    );
+  }
+
+  Future<void> _konfirmasiHapus(KrsCourse course) async {
+    final bool? dikonfirmasi = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Mata Kuliah?'),
-        content: Text('Yakin ingin membatalkan pengambilan "${course.name}" (${course.sks} SKS)?'),
-        actions: [
-         TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Hapus mata kuliah?'),
+          content: Text(
+            'Yakin ingin membatalkan pengambilan '
+            '"${course.name}" (${course.sks} SKS)?',
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () {
-              ref.read(krsProvider.notifier).hapusMataKuliah(course.code);
-              Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Mata kuliah ${course.name} berhasil dihapus.'),
-                  behavior: SnackBarBehavior.floating,
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || dikonfirmasi != true) return;
+
+    setState(() {
+      _courses.removeWhere(
+        (item) => item.code == course.code,
+      );
+    });
+
+    _tampilkanPesan(
+      '${course.name} dihapus dari rencana studi.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Rencana Studi (KRS)'),
+        backgroundColor: const Color(0xFF0284C7),
+        foregroundColor: Colors.white,
+      ),
+
+      body: Column(
+        children: [
+          // =========================
+          // TOTAL SKS
+          // =========================
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            color: Colors.blue.shade50,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Total Akumulasi SKS:',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              );
-            },
-            child: const Text('Hapus'),
+
+                Chip(
+                  label: Text(
+                    '$_totalSks / $batasSksSemester SKS',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  backgroundColor:
+                      _totalSks >= ambangPeringatanSks
+                          ? Colors.orange.shade100
+                          : Colors.blue.shade100,
+                ),
+              ],
+            ),
+          ),
+
+          // =========================
+          // DAFTAR MATA KULIAH
+          // =========================
+          Expanded(
+            child: _courses.isEmpty
+                ? const Center(
+                    child: Text(
+                      'Belum ada mata kuliah yang diambil.',
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _courses.length,
+                    itemBuilder: (context, index) {
+                      final KrsCourse course = _courses[index];
+
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: 12,
+                        ),
+                        child: KrsCourseTile(
+                          course: course,
+                          onTap: () => _bukaDetail(course),
+                          onDelete: () =>
+                              _konfirmasiHapus(course),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
+      ),
+
+      // =========================
+      // TAMBAH MATA KULIAH
+      // =========================
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _bukaFormTambah,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah Matkul'),
       ),
     );
   }

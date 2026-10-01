@@ -2,32 +2,59 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/krs_course.dart';
 
 class KrsNotifier extends Notifier<List<KrsCourse>> {
+  @override
+  List<KrsCourse> build() {
+    return KrsCourse.generateKrsCourses();
+  }
 
-@override
-  List<KrsCourse> build() => KrsCourse.generateKrsCourses();
+  bool tambahMataKuliah(KrsCourse course) {
+    // Cek apakah mata kuliah sudah ada
+    final exists = state.any(
+      (c) => c.code.toUpperCase() == course.code.toUpperCase(),
+    );
 
-  bool tambahMataKuliah(KrsCourse Course) {
-    final exists = state.any((c) => c.code.toUpperCase() == Course.code.toUpperCase());
-    if (!exists) return false;
-    
-    if(totalSKS + Course.sks > 24) return false;
+    // Jika sudah ada, jangan tambahkan
+    if (exists) {
+      return false;
+    }
 
-    state = [...state, Course];
+    // Cek batas maksimal SKS
+    if (totalSKS + course.sks > 24) {
+      return false;
+    }
+
+    // Tambahkan mata kuliah
+    state = [...state, course];
+
     return true;
   }
 
   void hapusMataKuliah(String code) {
-    state = state.where((c) => c.code != code).toList();
+    state = state
+        .where(
+          (c) => c.code.toUpperCase() != code.toUpperCase(),
+        )
+        .toList();
   }
 
-  int get totalSKS => state.fold(0, (sum, c) => sum + c.sks);
+  int get totalSKS {
+    return state.fold(
+      0,
+      (sum, course) => sum + course.sks,
+    );
+  }
 }
 
-final krsProvider = NotifierProvider<KrsNotifier, List<KrsCourse>>(
+final krsProvider =
+    NotifierProvider<KrsNotifier, List<KrsCourse>>(
   KrsNotifier.new,
 );
 
 final totalSKSProvider = Provider<int>((ref) {
   final krsCourses = ref.watch(krsProvider);
-  return krsCourses.fold(0, (sum, c) => sum + c.sks);
+
+  return krsCourses.fold(
+    0,
+    (sum, course) => sum + course.sks,
+  );
 });
