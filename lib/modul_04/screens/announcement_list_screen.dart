@@ -283,3 +283,192 @@ class _AnnouncementListScreenState extends State<AnnouncementListScreen> {
     );
   }
 }
+
+// import 'package:flutter/material.dart';
+// import '../models/announcement.dart';
+// import '../repositories/announcement_repository.dart';
+// import '../repositories/announcement_repository_impl.dart';
+// import '../widgets/announcement_card.dart';
+// import 'announcement_detail_screen.dart';
+
+// class AnnouncementListScreen extends StatefulWidget {
+//   final AnnouncementRepository? repository;
+
+//   const AnnouncementListScreen({super.key, this.repository});
+
+//   @override
+//   State<AnnouncementListScreen> createState() => _AnnouncementListScreenState();
+// }
+
+// class _AnnouncementListScreenState extends State<AnnouncementListScreen> {
+//   static const List<String> _kategori = <String>[
+//     'Semua',
+//     'Akademik',
+//     'Beasiswa',
+//     'Kegiatan',
+//     'Prestasi',
+//   ];
+
+//   // Gunakan AnnouncementRepository sebagai penyedia data
+//   late final AnnouncementRepository _repository =
+//       widget.repository ?? AnnouncementRepositoryImpl();
+
+//   late Future<List<Announcement>> _futurePengumuman;
+//   String _kategoriTerpilih = 'Semua';
+
+//   @override
+//   void initState() {
+//     super.initState();
+//     _futurePengumuman = _repository.getAnnouncements(category: _kategoriTerpilih);
+//   }
+
+//   Future<void> _muatUlang() async {
+//     final futureBaru = _repository.getAnnouncements(category: _kategoriTerpilih);
+//     setState(() {
+//       _futurePengumuman = futureBaru;
+//     });
+//     try {
+//       await futureBaru;
+//     } catch (_) {}
+//   }
+
+//   void _pilihKategori(String kategori) {
+//     if (kategori == _kategoriTerpilih) return;
+//     setState(() {
+//       _kategoriTerpilih = kategori;
+//       // Memanggil repository dengan parameter kategori
+//       _futurePengumuman = _repository.getAnnouncements(category: _kategoriTerpilih);
+//     });
+//   }
+
+//   void _bukaDetail(Announcement announcement) {
+//     Navigator.push(
+//       context,
+//       MaterialPageRoute<void>(
+//         builder: (_) => AnnouncementDetailScreen(announcement: announcement),
+//       ),
+//     );
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: const Text('Portal Pengumuman TRPL'),
+//         actions: [
+//           IconButton(
+//             icon: const Icon(Icons.refresh),
+//             tooltip: 'Segarkan Data',
+//             onPressed: _muatUlang,
+//           ),
+//         ],
+//       ),
+//       body: Column(
+//         children: [
+//           // Baris Filter Kategori
+//           SingleChildScrollView(
+//             scrollDirection: Axis.horizontal,
+//             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//             child: Row(
+//               children: _kategori.map((kategori) {
+//                 return Padding(
+//                   padding: const EdgeInsets.only(right: 8),
+//                   child: ChoiceChip(
+//                     label: Text(kategori),
+//                     selected: _kategoriTerpilih == kategori,
+//                     onSelected: (selected) {
+//                       if (selected) {
+//                         _pilihKategori(kategori);
+//                       }
+//                     },
+//                   ),
+//                 );
+//               }).toList(),
+//             ),
+//           ),
+//           const Divider(height: 1),
+
+//           Expanded(
+//             child: RefreshIndicator(
+//               onRefresh: _muatUlang,
+//               child: FutureBuilder<List<Announcement>>(
+//                 future: _futurePengumuman,
+//                 builder: (context, snapshot) {
+//                   // 1. KEADAAN MEMUAT (LOADING)
+//                   if (snapshot.connectionState != ConnectionState.done) {
+//                     return const Center(
+//                       child: Column(
+//                         mainAxisAlignment: MainAxisAlignment.center,
+//                         children: [
+//                           CircularProgressIndicator(),
+//                           SizedBox(height: 12),
+//                           Text('Memuat pengumuman...'),
+//                         ],
+//                       ),
+//                     );
+//                   }
+
+//                   // 2. KEADAAN GAGAL (ERROR)
+//                   if (snapshot.hasError) {
+//                     return Center(
+//                       child: Padding(
+//                         padding: const EdgeInsets.all(24.0),
+//                         child: Column(
+//                           mainAxisAlignment: MainAxisAlignment.center,
+//                           children: [
+//                             const Icon(Icons.cloud_off_rounded, size: 64, color: Colors.red),
+//                             const SizedBox(height: 16),
+//                             Text(
+//                               '${snapshot.error}',
+//                               textAlign: TextAlign.center,
+//                               style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+//                             ),
+//                             const SizedBox(height: 16),
+//                             FilledButton.icon(
+//                               onPressed: _muatUlang,
+//                               icon: const Icon(Icons.refresh),
+//                               label: const Text('Coba Lagi'),
+//                             ),
+//                           ],
+//                         ),
+//                       ),
+//                     );
+//                   }
+
+//                   final dataTampil = snapshot.data ?? const <Announcement>[];
+
+//                   // 3. KEADAAN KOSONG (EMPTY)
+//                   if (dataTampil.isEmpty) {
+//                     return Center(
+//                       child: Column(
+//                         mainAxisAlignment: MainAxisAlignment.center,
+//                         children: [
+//                           const Icon(Icons.inbox_outlined, size: 64, color: Colors.grey),
+//                           const SizedBox(height: 12),
+//                           Text('Belum ada pengumuman untuk kategori "$_kategoriTerpilih".'),
+//                         ],
+//                       ),
+//                     );
+//                   }
+
+//                   // 4. KEADAAN BERHASIL (SUCCESS)
+//                   return ListView.builder(
+//                     padding: const EdgeInsets.all(16),
+//                     itemCount: dataTampil.length,
+//                     itemBuilder: (context, index) {
+//                       final item = dataTampil[index];
+//                       return AnnouncementCard(
+//                         announcement: item,
+//                         onTap: () => _bukaDetail(item),
+//                       );
+//                     },
+//                   );
+//                 },
+//               ),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
