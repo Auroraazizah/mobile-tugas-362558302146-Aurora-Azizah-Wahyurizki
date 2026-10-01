@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/announcement.dart';
 
@@ -15,6 +14,7 @@ class AnnouncementApi {
   final bool modeSimulasi;
 
   static const String baseUrl = 'https://jsonplaceholder.typicode.com';
+  //static const String baseUrl = 'https://contoh-alamat-tidak-ada.invalid';
   static const Duration batasWaktu = Duration(seconds: 10);
 
   static const List<String> daftarKategori = <String>[
