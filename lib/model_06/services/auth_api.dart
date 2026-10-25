@@ -27,13 +27,13 @@ class AuthApi {
         if(emailBersih.isEmpty || sandi.isEmpty){
             throw const AuthException(
                 'Email dan kata sandi wjib diisi.',
-                kode: 400
+                kode: 400,
             );
         }
 
         if(emailBersih == emailServerGangguan){
             throw const AuthException(
-                'Server sedang tidak dapat dihubungi. Periksa koneksi lalu coba lagi. '
+                'Server sedang tidak dapat dihubungi. Periksa koneksi lalu coba lagi. ',
                 kode: 503,
             );
         }
@@ -54,9 +54,9 @@ class AuthApi {
     }
 
     Future<SesiPengguna> perbaruiSesi(
-        SesiPengguna sesi,
+        SesiPengguna sesi, {
         Duration masaBerlaku = const Duration(hours: 2),
-    ) async{
+    }) async{
         await Future<void>.delayed(tunda);
         final DateTime mulai = DateTime.now();
         return sesi.copyWith(
@@ -69,6 +69,6 @@ class AuthApi {
         if (email == emailDemo) return 'Mahasiswa TRPL';
         final String depan = email.split('@').first;
         if (depan.isEmpty) return 'Pengguna';
-        return '${depan[0]. toUpperCase()}{$depan.substring(1)}';
+        return '${depan[0].toUpperCase()}{$depan.substring(1)}';
     }
 }

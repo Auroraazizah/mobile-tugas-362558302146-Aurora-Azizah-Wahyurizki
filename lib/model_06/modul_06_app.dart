@@ -3,7 +3,7 @@ import 'screens/login_screen.dart';
 import 'services/auth_api.dart';
 import 'services/sesi_memori.dart';
 
-class Modul06App extends StatelessWidget{
+class Modul06App extends StatefulWidget{
   final AuthApi? api;
   final SesiMemori? sesiMemori;
   static const bool lambatSimulasi = bool.fromEnvironment('LAMBAT');

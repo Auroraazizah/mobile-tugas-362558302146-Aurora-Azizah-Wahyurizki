@@ -37,21 +37,20 @@ class _FieldKataSandiState extends State<FieldKataSandi>{
       validator: widget.validator,
       decoration: InputDecoration(
         labelText: 'Kata Sandi',
-        prefixIcon: const Icon(Icons.lock_outline_rounded(),
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
         border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           tooltip: _terlihat? 'Sembunyikan Kata sandi' : 'Tampilkan kata sandi',
           icon: Icon(
             _terlihat
-              ? Icon.visibility_off_outlined
-              : Icon.visbility_outline,
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
           ),
           onPressed: widget.enabled
             ? () => setState(() => _terlihat = !_terlihat)
             : null,
-          )
         )
-      ),
+      )
     );
   }
 }

@@ -81,7 +81,7 @@ class SesiPengguna{
 
   bool get kadaluwarsa => sudahKadaluwarsa(DateTime.now());
 
-  statis SesiPengguna contoh({
+  static SesiPengguna contoh({
     String token = 'dummy-token-fase-a',
     String email = 'student@trpl.test',
     String nama = 'Mahasiswa TRPL',

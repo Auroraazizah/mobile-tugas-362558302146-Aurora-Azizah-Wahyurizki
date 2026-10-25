@@ -47,4 +47,7 @@ class KartuSesi extends StatelessWidget{
       ? '${sisa.inHours} jam'
       : '${sisa.inHours} jam $menit menit';
   }
+
+  @override
+  noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

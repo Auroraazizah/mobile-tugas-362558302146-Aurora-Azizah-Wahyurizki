@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:poliwangi_academic_dashboard/model_06/models/sesi_pengguna.dart';
-import 'package:poliwangi_academic_dashboard/model_06/services/auth_api.dart';
-import 'package:poliwangi_academic_dashboard/model_06/services/sesi_memori.dart';
-import 'package:poliwangi_academic_dashboard/model_06/widgets/field_kata_sandi.dart';
+import '../models/sesi_pengguna.dart';
+import '../services/auth_api.dart';
+import '../services/sesi_memori.dart';
+import '../widgets/field_kata_sandi.dart';
+import '../widgets/kartu_sesi.dart';
+import '../services/status_auth.dart';
 
 class LoginScreen extends StatefulWidget{
   final AuthApi api;
@@ -17,10 +19,10 @@ class LoginScreen extends StatefulWidget{
   });
 
   @override
-  State<LoginScreen> createState() => _loginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _loginScreenState extends State<loginScreen>{
+class _LoginScreenState extends State<LoginScreen>{
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _sandi = TextEditingController();
@@ -80,7 +82,7 @@ class _loginScreenState extends State<loginScreen>{
     return ListView(
       padding: const EdgeInsets.all(20),
       children: <Widget>[
-        const SizedBox(height: 8,)
+        const SizedBox(height: 8,),
         const Text(
           'Masuk ke Portal Akademik',
           textAlign: TextAlign.center,
@@ -140,7 +142,7 @@ class _loginScreenState extends State<loginScreen>{
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-            : const Icon(Icon.login_rounded),
+            : const Icon(Icons.login_rounded),
             label: Text(sibuk ? 'Memproses...' : 'Masuk'),
           ),
         ),
@@ -165,7 +167,7 @@ class _loginScreenState extends State<loginScreen>{
     return null;
   }
 
-  Widget _bangunBeranda(sesiPengguna sesi){
+  Widget _bangunBeranda(SesiPengguna sesi){
     return ListView(
       padding: const EdgeInsets.all(20),
       children: <Widget>[
@@ -196,9 +198,10 @@ class _loginScreenState extends State<loginScreen>{
 
     if(tersimpan.sudahKadaluwarsa(widget.jam())){
       await widget.sesiMemori.hapus();
+      if(!mounted) return;
       setState(() {
         _status = StatusAuth.gagal;
-        _pesanGagal = 'Sesi sebelumya sudah berakhir. Silahkan masuk lagi.';
+        _pesanGagal = 'Sesi sebelumnya sudah berakhir. Silakan masuk lagi.';
       });
       return;
     }
@@ -221,7 +224,7 @@ class _loginScreenState extends State<loginScreen>{
 
     try{
       final SesiPengguna hasil = await widget.api.masuk(
-        email: _email.text,
+        email: _email.text.trim(),
         sandi: _sandi.text,
       );
       await widget.sesiMemori.simpan(hasil);
@@ -266,5 +269,87 @@ class _loginScreenState extends State<loginScreen>{
       _email.clear();
       _sandi.clear();
     });
+  }
+}
+
+class _KotakPesan extends StatelessWidget{
+  final String pesan;
+  const _KotakPesan({required this.pesan});
+
+  @override
+  Widget build(BuildContext context){
+    final ColorScheme warna = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: warna.errorContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.error_outline_rounded, color: warna.onErrorContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              pesan,
+              style: TextStyle(color: warna.onErrorContainer),
+            ))
+        ],
+      ),
+    );
+  }
+}
+
+class _KotakInfoDemo extends StatelessWidget{
+  final VoidCallback? onIsiOtomatis;
+  const _KotakInfoDemo({required this.onIsiOtomatis});
+
+  @override
+  Widget build(BuildContext context){
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Akun demo',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            const Text('Email: ${AuthApi.emailDemo}'),
+            const Text('Kata sandi: ${AuthApi.sandiDemo}'),
+            const SizedBox(height: 8),
+            TextButton(onPressed: onIsiOtomatis, child: const Text('Isi Otomatis'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KotakPeringatanMemori extends StatelessWidget {
+  const _KotakPeringatanMemori();
+
+  @override
+  Widget build(BuildContext context){
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(12),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.info_outline_rounded),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Sesi hanya disimpan di memori. Jika aplikasi di tutup,'
+                'Anda harus masuk lagi.'
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
