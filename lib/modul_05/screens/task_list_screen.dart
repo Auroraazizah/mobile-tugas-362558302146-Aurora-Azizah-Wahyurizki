@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:poliwangi_academic_dashboard/model_05/widgets/task_tile.dart';
+import 'package:poliwangi_academic_dashboard/modul_05/widgets/task_tile.dart';
 
 import '../services/task_storage.dart';
 import 'package:flutter/material.dart';
-import 'package:poliwangi_academic_dashboard/model_05/models/task.dart';
+import 'package:poliwangi_academic_dashboard/modul_05/models/task.dart';
 
 
 class TaskListScreen extends StatefulWidget {

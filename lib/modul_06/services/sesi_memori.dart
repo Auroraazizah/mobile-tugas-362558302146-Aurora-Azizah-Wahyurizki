@@ -1,4 +1,4 @@
-import 'package:poliwangi_academic_dashboard/model_06/models/sesi_pengguna.dart';
+import 'package:poliwangi_academic_dashboard/modul_06/models/sesi_pengguna.dart';
 
 class SesiMemori {
   SesiPengguna? _sesi;
