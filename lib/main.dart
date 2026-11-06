@@ -29,8 +29,8 @@ void main() {
   runApp(const MyApp());
   //runApp(const MyApp1());
   //runApp(const MyApp2());
-  //runApp(const Modul04App());
-  //runApp(const Modul05App());
+  runApp(const Modul04App());
+  runApp(const Modul05App());
   runApp(const Modul06App());
 }
 
